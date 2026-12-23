@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopEase - Profile</title><link rel="stylesheet" href="/style.css"></head>
+<body data-protected="1">
+<main>
+<h1>My Profile</h1>
+<div class="card">
+  <p>Name: <span id="user-name"></span></p>
+  <p>Email: <span id="user-email"></span></p>
+  <label for="avatar">Profile picture</label><input id="avatar" type="file">
+  <p id="file-name"></p>
+  <p id="secret" title="Member since 2026">Hover or double-click for member details</p>
+  <p id="details" class="hidden">Gold member</p>
+</div>
+<h2>Order history</h2>
+<ul id="orders"></ul>
+</main>
+<script src="/common.js"></script>
+<script>
+const s = getSession();
+document.getElementById('user-name').textContent = s?.name;
+document.getElementById('user-email').textContent = s?.email;
+avatar.onchange = () => (document.getElementById('file-name').textContent = 'Selected: ' + avatar.files[0].name);
+secret.ondblclick = () => details.classList.toggle('hidden');
+fetch('/api/orders', { headers: authHeaders() }).then((r) => r.json()).then((list) => {
+  (Array.isArray(list) ? list : []).forEach((o) => {
+    const li = document.createElement('li'); li.textContent = `Order #${o.id} - Rs. ${o.total}`;
+    document.getElementById('orders').appendChild(li);
+  });
+});
+</script>
+</body></html>

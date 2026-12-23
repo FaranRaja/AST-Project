@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopEase - Products</title><link rel="stylesheet" href="/style.css"></head>
+<body data-protected="1">
+<main>
+<h1>Products</h1>
+<input id="search" type="search" placeholder="Search products" aria-label="Search products">
+<select id="category" aria-label="Category">
+  <option value="">All categories</option><option>Electronics</option><option>Stationery</option><option>Accessories</option>
+</select>
+<p id="loading">Loading products...</p>
+<p id="load-error" class="error hidden" role="alert">Could not load products</p>
+<p id="empty" class="hidden">No products found</p>
+<div id="product-list" class="grid"></div>
+<p id="toast" class="success hidden" role="status">Added to cart</p>
+</main>
+<script src="/common.js"></script>
+<script>
+let all = [];
+const list = document.getElementById('product-list');
+function render() {
+  const term = search.value.trim(), cat = category.value;
+  // Seeded defect DEF-01: the search is case-sensitive
+  const shown = all.filter((p) => p.name.includes(term) && (!cat || p.category === cat));
+  list.innerHTML = '';
+  shown.forEach((p) => {
+    const card = document.createElement('div');
+    card.className = 'card product-card';
+    card.innerHTML = '<h3></h3><p class="category"></p><p class="price"></p><button>Add to cart</button>';
+    card.querySelector('h3').textContent = p.name;
+    card.querySelector('.category').textContent = p.category;
+    card.querySelector('.price').textContent = 'Rs. ' + p.price;
+    card.querySelector('button').onclick = () => {
+      const cart = getCart(); const item = cart.find((i) => i.id === p.id);
+      if (item) item.qty++; else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      saveCart(cart);
+      toast.classList.remove('hidden'); setTimeout(() => toast.classList.add('hidden'), 1500);
+    };
+    list.appendChild(card);
+  });
+  empty.classList.toggle('hidden', shown.length > 0);
+}
+search.oninput = render; category.onchange = render;
+fetch('/api/products').then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+  .then((d) => setTimeout(() => { all = d; loading.classList.add('hidden'); render(); }, 500))
+  .catch(() => { loading.classList.add('hidden'); document.getElementById('load-error').classList.remove('hidden'); });
+</script>
+</body></html>

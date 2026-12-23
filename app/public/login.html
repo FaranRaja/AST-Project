@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopEase - Login</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main>
+<h1>ShopEase Login</h1>
+<form id="login-form" class="card" novalidate>
+  <label for="email">Email</label><input id="email" type="email">
+  <label for="password">Password</label><input id="password" type="password">
+  <label class="inline"><input id="remember" type="checkbox"> Remember me</label><br>
+  <button type="submit">Sign in</button>
+  <p id="login-error" class="error hidden" role="alert"></p>
+</form>
+</main>
+<script>
+document.getElementById('login-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email.value, password: password.value }) });
+  const data = await res.json();
+  if (res.ok) { localStorage.setItem('session', JSON.stringify(data)); location.href = '/products'; return; }
+  const err = document.getElementById('login-error');
+  err.textContent = data.error; err.classList.remove('hidden');
+};
+</script>
+</body></html>

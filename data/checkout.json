@@ -1,0 +1,9 @@
+{
+  "valid": { "fullName": "Ali Khan", "address": "House 1, Street 2, Rawalpindi", "phone": "03001234567" },
+  "invalid": [
+    { "case": "missing name", "fullName": "", "address": "Street 2", "phone": "03001234567", "acceptTerms": true, "error": "Full name is required" },
+    { "case": "missing address", "fullName": "Ali Khan", "address": "", "phone": "03001234567", "acceptTerms": true, "error": "Address is required" },
+    { "case": "missing phone", "fullName": "Ali Khan", "address": "Street 2", "phone": "", "acceptTerms": true, "error": "Phone is required" },
+    { "case": "terms not accepted", "fullName": "Ali Khan", "address": "Street 2", "phone": "03001234567", "acceptTerms": false, "error": "You must accept the terms" }
+  ]
+}

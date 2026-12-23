@@ -1,0 +1,8 @@
+{
+  "valid": { "email": "student@shopease.test", "password": "Password123", "name": "Test Student" },
+  "invalid": [
+    { "case": "wrong password", "email": "student@shopease.test", "password": "wrong" },
+    { "case": "unknown email", "email": "nobody@shopease.test", "password": "Password123" },
+    { "case": "empty fields", "email": "", "password": "" }
+  ]
+}

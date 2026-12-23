@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopEase - Checkout</title><link rel="stylesheet" href="/style.css"></head>
+<body data-protected="1">
+<main>
+<h1>Checkout</h1>
+<form id="order-form" class="card" novalidate>
+  <label for="fullName">Full name</label><input id="fullName">
+  <label for="address">Address</label><textarea id="address"></textarea>
+  <label for="phone">Phone</label><input id="phone">
+  <p>Payment method</p>
+  <label class="inline"><input type="radio" name="pay" value="cod" checked> Cash on delivery</label>
+  <label class="inline"><input type="radio" name="pay" value="card"> Card</label>
+  <label><input id="terms" type="checkbox"> I accept the terms</label>
+  <button type="submit">Place order</button>
+  <p id="form-error" class="error hidden" role="alert"></p>
+</form>
+<p id="confirmation" class="success hidden" role="status"></p>
+</main>
+<script src="/common.js"></script>
+<script>
+const fail = (m) => { const e = document.getElementById('form-error'); e.textContent = m; e.classList.remove('hidden'); };
+document.getElementById('order-form').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const cart = getCart();
+  if (!fullName.value.trim()) return fail('Full name is required');
+  if (!address.value.trim()) return fail('Address is required');
+  // Seeded defect DEF-03: the phone number format is not validated
+  if (!phone.value.trim()) return fail('Phone is required');
+  if (!terms.checked) return fail('You must accept the terms');
+  if (!cart.length) return fail('Your cart is empty');
+  const res = await fetch('/api/orders', { method: 'POST', headers: authHeaders(), body: JSON.stringify({
+    fullName: fullName.value, address: address.value, phone: phone.value, items: cart,
+    total: cart.reduce((s, i) => s + i.price * i.qty, 0) }) });
+  if (!res.ok) return fail('Order failed, please try again');
+  const order = await res.json();
+  saveCart([]);
+  document.getElementById('order-form').classList.add('hidden');
+  confirmation.textContent = 'Order #' + order.id + ' placed successfully';
+  confirmation.classList.remove('hidden');
+};
+</script>
+</body></html>

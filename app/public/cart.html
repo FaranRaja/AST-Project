@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopEase - Cart</title><link rel="stylesheet" href="/style.css"></head>
+<body data-protected="1">
+<main>
+<h1>Your Cart</h1>
+<p id="empty-cart" class="hidden">Your cart is empty</p>
+<div id="cart-content">
+  <table><thead><tr><th>Item</th><th>Price</th><th>Quantity</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <p>Total: <strong id="total"></strong></p>
+  <button id="clear">Clear cart</button> <button id="checkout">Proceed to checkout</button>
+</div>
+</main>
+<script src="/common.js"></script>
+<script>
+function render() {
+  const cart = getCart();
+  document.getElementById('empty-cart').classList.toggle('hidden', cart.length > 0);
+  document.getElementById('cart-content').classList.toggle('hidden', cart.length === 0);
+  rows.innerHTML = '';
+  cart.forEach((item) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td class="name"></td><td></td><td><input type="number" class="qty" aria-label="Quantity"></td><td><button>Remove</button></td>';
+    tr.children[0].textContent = item.name;
+    tr.children[1].textContent = 'Rs. ' + item.price;
+    const qty = tr.querySelector('.qty'); qty.value = item.qty;
+    // Seeded defect DEF-02: zero and negative quantities are accepted
+    qty.onchange = () => { item.qty = Number(qty.value); saveCart(cart); render(); };
+    tr.querySelector('button').onclick = () => { saveCart(cart.filter((i) => i.id !== item.id)); render(); };
+    rows.appendChild(tr);
+  });
+  total.textContent = 'Rs. ' + cart.reduce((s, i) => s + i.price * i.qty, 0);
+}
+document.getElementById('clear').onclick = () => { if (confirm('Remove all items?')) { saveCart([]); render(); } };
+document.getElementById('checkout').onclick = () => (location.href = '/checkout');
+render();
+</script>
+</body></html>
